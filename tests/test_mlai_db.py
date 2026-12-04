@@ -31,14 +31,12 @@ def mlai(dj_connection, monkeypatch):
     return ingestion
 
 
-def test_register_mlai_mouse_taken_facility_id_raises(mlai):
-    import datajoint as dj
-    from scene_pipelines.schemas.scene.subject import Subject
+def test_register_mlai_mouse_shared_facility_id(mlai):
+    from base_schemas.queries import mlai_mice
 
-    mlai.register_mlai_mouse("clash-1", "F", mouse_id=90001)
-    with pytest.raises(dj.errors.DuplicateError):
-        mlai.register_mlai_mouse("clash-2", "M", mouse_id=90001)
-    assert not (Subject & {**mlai.MLAI_LAB_KEY, "subject_code": "clash-2"})  # rolled back
+    mlai.register_mlai_mouse("shared-1", "F", mouse_id=90001)
+    mlai.register_mlai_mouse("shared-2", "M", mouse_id=90001)
+    assert len(mlai_mice("shared-1", "shared-2") & {"mouse_id": 90001}) == 2
 
 
 def test_ensure_mlai_experimenter_taken_name_raises(mlai):

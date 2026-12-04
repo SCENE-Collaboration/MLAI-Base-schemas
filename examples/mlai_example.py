@@ -10,7 +10,7 @@ The layers, from shared to specific::
 
     scene (shared)       Lab, Project, Subject, Session          scene_pipelines
     mouse (shared)       Strain, Mouse                           scene_pipelines
-    mlai (lab)           MouseInfo, SessionInfo, score sheets    base_schemas (this package)
+    mlai (lab)           FacilityId, SessionInfo, score sheets    base_schemas (this package)
     mousear (pipeline)   Dataset, SessionDataset, ...            SCENE_MouseAR
 
 Sections:
@@ -102,7 +102,7 @@ c57 = ensure_strain({"strain_name": "C57BL/6J", "rrid": "RRID:IMSR_JAX:000664"})
 ensure_mlai_experimenter("E01", "jdoe", mail="jane.doe@example.org")
 
 # Mouse: name, sex, date of birth, strain and genotype go to the shared tables;
-# the facility id is lab-only and goes to MouseInfo. One transaction.
+# the facility id is lab-only and goes to FacilityId. One transaction.
 register_mlai_mouse(
     "Tick",
     "F",

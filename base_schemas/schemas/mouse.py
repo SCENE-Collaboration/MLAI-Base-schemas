@@ -11,12 +11,11 @@ from base_schemas.schemas._schema import schema
 
 
 @schema
-class MouseInfo(dj.Manual):
-    definition = """  # lab-only fields of a mouse
+class FacilityId(dj.Manual):
+    definition = """  # animal facility id of a mouse
     -> Mouse
     ---
-    mouse_id: int32  # animal facility id
-    unique index (mouse_id)
+    mouse_id: int32  # animal facility id; not unique, several mice can share one
     """
 
 

@@ -16,7 +16,7 @@ from scene_pipelines.ingestion.scene import register_session
 from scene_pipelines.schemas.scene.session import Experimenter, Session
 from scene_pipelines.schemas.scene.subject import Subject
 
-from base_schemas.schemas.mouse import MouseInfo, ScoreSheet, WaterRestriction
+from base_schemas.schemas.mouse import FacilityId, ScoreSheet, WaterRestriction
 from base_schemas.schemas.session import ExperimenterInfo, SessionInfo, SessionScoreSheet
 
 MLAI_LAB = {
@@ -59,8 +59,8 @@ def register_mlai_mouse(
     genotype: str | None = None,
     if_exists: DuplicatePolicy = DuplicatePolicy.VERIFY,
 ):
-    """Register a mouse on the shared tables, and its facility id in ``MouseInfo``."""
-    with atomic(MouseInfo.connection):
+    """Register a mouse on the shared tables, and its facility id in ``FacilityId``."""
+    with atomic(FacilityId.connection):
         mouse = register_mouse(
             mouse_name,
             sex,
@@ -70,7 +70,7 @@ def register_mlai_mouse(
             genotype=genotype,
             if_exists=if_exists,
         )
-        _insert_if_not_stored(MouseInfo, {**mouse, "mouse_id": mouse_id})
+        _insert_if_not_stored(FacilityId, {**mouse, "mouse_id": mouse_id})
         return mouse
 
 
