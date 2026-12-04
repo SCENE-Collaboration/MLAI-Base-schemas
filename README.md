@@ -7,13 +7,13 @@ the mouse, session, lab and project tables live there, and this package extends 
 ```
 scene (shared)       Lab, Project, Subject, Session          scene_pipelines
 mouse (shared)       Strain, Mouse                           scene_pipelines
-mlai (lab)           MouseInfo, SessionInfo, score sheets    base_schemas
+mlai (lab)           FacilityId, SessionInfo, score sheets    base_schemas
 <pipeline>           e.g. MouseAR's Dataset, SessionDataset  the pipeline's repo
 ```
 
 | Package | Content |
 |---|---|
-| `base_schemas.schemas` | MLAI tables: `MouseInfo`, surgery, sacrifice, breeding, score sheets (`mouse`); `SessionInfo` and its lookups, `ExperimenterInfo` (`session`) |
+| `base_schemas.schemas` | MLAI tables: `FacilityId`, surgery, sacrifice, breeding, score sheets (`mouse`); `SessionInfo` and its lookups, `ExperimenterInfo` (`session`) |
 | `base_schemas.ingestion` | write helpers: `ensure_mlai_experimenter`, `register_mlai_mouse`, `register_mlai_session`; `populate_base` for the cron job |
 | `base_schemas.queries` | `mlai_mice(*names)`: mice with their shared and lab fields; `available_mice()`: not sacrificed, not breeders |
 | `base_schemas.legacy` | the previous `mice` / `exp` tables and `populate_base`, frozen; `migrate_to_v001` (one-off migration to the shared layer) |

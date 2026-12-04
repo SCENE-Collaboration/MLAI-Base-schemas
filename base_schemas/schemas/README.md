@@ -8,7 +8,7 @@ what is specific to MLAI, in tables that reference the shared ones.
 | File | Content |
 |---|---|
 | `_schema.py` | the `mlai` schema and its DDL version |
-| `mouse.py` | `MouseInfo`, surgery, sacrifice, breeding, score sheets |
+| `mouse.py` | `FacilityId`, surgery, sacrifice, breeding, score sheets |
 | `session.py` | `SessionInfo` and its lookups, `ExperimenterInfo`, `SessionScoreSheet` |
 
 Write helpers: `../ingestion`. Legacy `mice` / `exp` tables: `../legacy`.
