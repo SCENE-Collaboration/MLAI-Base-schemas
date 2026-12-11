@@ -1,109 +1,105 @@
-# M-lab of Adaptive Intelligence (MLAI) base tables for all DataJoint pipelines
+# MLAI base tables for all DataJoint pipelines
 
-The `base_schemas` package holds the MLAI base tables shared across pipelines (MouseAR, VR4Mice, etc). It extends the SCENE-wide tables of
-[SCENE-pipelines](https://github.com/SCENE-Collaboration/SCENE-pipelines).
+The `base_schemas` folder is a python package that contains the definition of main schemas (ensemble of tables) that are shared across distinct pipelines. It comes in two flavours:
 
-the mouse, session, lab and project tables live there, and this package extends those to what is specific for MLAI.
-```
-scene (shared)       Lab, Project, Subject, Session          scene_pipelines
-mouse (shared)       Strain, Mouse                           scene_pipelines
-mlai (lab)           FacilityId, SessionInfo, score sheets    base_schemas
-<pipeline>           e.g. MouseAR's Dataset, SessionDataset  the pipeline's repo
-```
+- `base_schemas.standalone`: the schemas `mice` and `exp`, as in v2. A mouse is identified by its `mouse_name`, a session by `(mouse_name, day, attempt)`.
+- `base_schemas.scene_mlai`: the schema `mlai`, which extends the tables shared across labs in [SCENE-pipelines](https://github.com/SCENE-Collaboration/SCENE-pipelines). The mouse and the session are shared rows (`subject_id`, `session_id`); `mlai` adds what is specific to our lab.
 
-| Package | Content |
-|---|---|
-| `base_schemas.schemas` | MLAI tables: `FacilityId`, surgery, sacrifice, breeding, score sheets (`mouse`); `SessionInfo` and its lookups, `ExperimenterInfo` (`session`) |
-| `base_schemas.ingestion` | write helpers: `ensure_mlai_experimenter`, `register_mlai_mouse`, `register_mlai_session`; `populate_base` for the cron job |
-| `base_schemas.queries` | `mlai_mice(*names)`: mice with their shared and lab fields; `available_mice()`: not sacrificed, not breeders |
-| `base_schemas.legacy` | the previous `mice` / `exp` tables and `populate_base`, frozen; `migrate_to_v001` (one-off migration to the shared layer) |
-
-Worked example: [`examples/mlai_example.py`](examples/mlai_example.py).
-
-## Usage
-
-Schemas stay unbound on import. Configure the connection, then bind the MLAI
-schema together with the shared ones it references:
-
-```python
-from scene_pipelines.core import SCENE_REGISTRY
-
-import base_schemas.schemas.session  # registers the "mlai" schema
-
-SCENE_REGISTRY.activate_all()
+```mermaid
+flowchart LR
+    subgraph standalone["base_schemas.standalone"]
+        exp["exp: Session, Rig, Task, ..."] --> mice["mice: Mouse, Strain, Surgery, ..."]
+    end
+    subgraph scene_mlai["base_schemas.scene_mlai"]
+        mlai["mlai: FacilityId, SessionInfo, Surgery, ..."]
+    end
+    subgraph shared["scene-pipelines (shared across labs)"]
+        mouse["mouse: Mouse, Strain"] --> scene["scene: Subject, Session, Project, ..."]
+    end
+    mlai --> mouse
+    mlai --> scene
 ```
 
-Write through the helpers, not with `insert1`: the shared row and the lab row
-go in one transaction, and the shared row gets a provenance stamp.
-`SCENE_DEPLOYMENT_ID` must be set (see the SCENE-pipelines README).
-
-```python
-from datetime import date
-
-from base_schemas.ingestion import (
-    ensure_mlai_experimenter,
-    register_mlai_mouse,
-    register_mlai_session,
-)
-
-ensure_mlai_experimenter("E01", "jdoe")  # code shared; name stays in the lab
-register_mlai_mouse("Tick", "F", mouse_id=1042, date_of_birth=date(2025, 11, 3))
-register_mlai_session(
-    "Tick",
-    date(2026, 2, 11),
-    1,
-    project={"project_name": "mousear"},
-    experimenter_name="jdoe",
-    rig_id=1,
-    task_name="AR_visual_discrimination",
-)
-```
-
-The transfer GUI's metadata files are registered with `populate_base`, as
-before, now with the project of the pipeline:
-
-```python
-from base_schemas.ingestion import populate_base
-
-populate_base("/data/mice_metadata", project={"project_name": "mousear"}, suppress_errors=True)
-```
-
-`Lab` and `Project` rows are written once by an admin (`scene_pipelines.ingestion.scene.admin`).
-
-## Migrating from the legacy tables
-
-`base_schemas.schemas.mice` / `exp` moved to `base_schemas.legacy` and are no
-longer written. `base_schemas.legacy.migrate_to_v001` copies their
-content through the same helpers as new data and leaves them untouched; every
-step can be re-run. See section 7 of the example. Two maps are decided by hand
-once: what each legacy `strain` value means on the shared layer (strain and
-genotype), and the shared code of each legacy experimenter.
+Arrows are foreign keys. Both flavours can live in one database, and `base_schemas.scene_mlai.from_standalone` copies standalone data into scene_mlai.
 
 ## Installation
 
-Requires Python ≥ 3.10. Installs `scene-pipelines` from GitHub (`dev`).
+### From source code
+
+For the development version, clone the repository, and run
 
 ```
 # for development
-pip install -e .
+pip install -e ".[scene]"
 
-# for usage
+# for usage: standalone only, or both flavours
 pip install .
+pip install ".[scene]"
 ```
 
-Or directly from GitHub (`dev` can be replaced by a commit hash or branch):
+Alternatively, the package can be directly installed using one of the following commands (`main` can be replaced by a commit hash or branch):
 
 ```
-pip install "git+ssh://git@github.com/SCENE-Collaboration/Base-schemas.git@dev"
-pip install "git+https://github.com/SCENE-Collaboration/Base-schemas.git@dev"
+pip install "git+ssh://git@github.com/SCENE-Collaboration/MLAI-Base-schemas.git@main"
+pip install "git+https://github.com/SCENE-Collaboration/MLAI-Base-schemas.git@main"
+pip install "base-schemas[scene] @ git+https://github.com/SCENE-Collaboration/MLAI-Base-schemas.git@main"
 ```
 
-## Tests
+The `[scene]` extra installs `scene-pipelines`, which `base_schemas.scene_mlai` needs.
+
+### Building a distribution
+
+To build an installable package (source release or wheel), run:
 
 ```
-pytest tests/test_mlai_populate.py tests/test_populate_base_helpers.py  # no database
-pytest tests/                                                         # with DJ_HOST, DJ_USER, DJ_PASS
+pip install build
+python -m build .
 ```
+
+which will create the release files in the `dist/` subfolder.
+For example, for version "1.1.0", it will create:
+
+```
+dist
+dist/base_schemas-1.1.0.tar.gz
+dist/base_schemas-1.1.0-py3-none-any.whl
+```
+
+The wheel can be directly installed with pip:
+
+```
+pip install dist/base_schemas-1.1.0-py3-none-any.whl
+```
+
+This workflow is useful when e.g. distributing package versions for use within a Docker container.
+
+## Usage
+
+The schemas are not bound to the database on import: call `activate()`, or set `AUTO_ACTIVATE=1` to bind them on import.
+
+``` python
+import base_schemas.standalone
+from base_schemas.standalone import mice, exp
+
+base_schemas.standalone.activate()
+print(mice.Mouse())
+```
+
+``` python
+from scene_pipelines.core import SCENE_REGISTRY
+from base_schemas.scene_mlai import mouse, session
+
+SCENE_REGISTRY.activate_all()
+print(mouse.FacilityId())
+```
+
+In scene_mlai, a new mouse or session is written with the helpers in `base_schemas.scene_mlai.ingestion`, which write the shared row and the lab row together. See [`examples/mlai_example.py`](examples/mlai_example.py).
+
+The transfer GUI's metadata files are registered with `populate_base`: `base_schemas.standalone.populate_base`, or `base_schemas.scene_mlai.ingestion.populate_base` (which also takes the `project` of the sessions).
+
+## Upgrading from v2
+
+`from base_schemas.schemas import mice, exp` still works as before, with a deprecation warning. To move to the new path, import from `base_schemas.standalone` and bind as above. The tables and their database names are unchanged.
 
 ## Acknowledgments
 

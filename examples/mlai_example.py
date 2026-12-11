@@ -10,7 +10,7 @@ The layers, from shared to specific::
 
     scene (shared)       Lab, Project, Subject, Session          scene_pipelines
     mouse (shared)       Strain, Mouse                           scene_pipelines
-    mlai (lab)           FacilityId, SessionInfo, score sheets    base_schemas (this package)
+    mlai (MLAI)          FacilityId, SessionInfo, score sheets    base_schemas.scene_mlai
     mousear (pipeline)   Dataset, SessionDataset, ...            SCENE_MouseAR
 
 Sections:
@@ -21,7 +21,7 @@ Sections:
     4. Register sessions
     5. Cron job: populate sessions from the GUI's metadata files
     6. Queries across the layers
-    7. Legacy data: migrate the old mice / exp tables
+    7. Standalone tables: copy mice / exp onto the SCENE layer
 """
 
 import datetime as dt
@@ -39,7 +39,7 @@ from scene_pipelines.schemas.mouse.mouse import Mouse, Strain
 from scene_pipelines.schemas.scene.project import Project
 from scene_pipelines.schemas.scene.session import Session
 
-from base_schemas.ingestion import (
+from base_schemas.scene_mlai.ingestion import (
     MLAI_LAB,
     ensure_mlai_experimenter,
     populate_base,
@@ -47,9 +47,9 @@ from base_schemas.ingestion import (
     register_mlai_session,
     scan_directory,
 )
-from base_schemas.queries import available_mice, mlai_mice
-from base_schemas.schemas.mouse import ScoreSheet
-from base_schemas.schemas.session import SessionInfo, SessionScoreSheet
+from base_schemas.scene_mlai.queries import available_mice, mlai_mice
+from base_schemas.scene_mlai.mouse import ScoreSheet
+from base_schemas.scene_mlai.session import SessionInfo, SessionScoreSheet
 
 
 def connect_to_database(prefix: str = "mlai_example_"):
@@ -178,18 +178,20 @@ print("available mice:", sorted(available_mice().to_arrays("subject_code")))
 print("facility id of Tick:", mlai_mice("Tick").fetch1("mouse_id"))
 
 
-# --- 7. Legacy data: migrate the old mice / exp tables -----------------------------------
-# The legacy modules bind to the database on import, hence the late import.
-from base_schemas.legacy import exp as legacy_exp  # noqa: E402
-from base_schemas.legacy import mice as legacy_mice  # noqa: E402
-from base_schemas.legacy import migrate_to_v001 as migrate  # noqa: E402
+# --- 7. Standalone tables: copy mice / exp onto the SCENE layer --------------------------
+import base_schemas.standalone  # noqa: E402
+from base_schemas.standalone import exp as standalone_exp  # noqa: E402
+from base_schemas.standalone import mice as standalone_mice  # noqa: E402
+from base_schemas.scene_mlai import from_standalone  # noqa: E402
+
+base_schemas.standalone.activate()  # {DJ_SCHEMA_PREFIX}mice, {DJ_SCHEMA_PREFIX}exp
 
 # Stand-in for the existing lab database: one mouse with one session.
-legacy_mice.Strain.insert1(
+standalone_mice.Strain.insert1(
     {"strain": "Cux2-Ai148", "formal_name": "Cux2-CreERT2;Ai148", "stock_number": "N/A"},
     skip_duplicates=True,
 )
-legacy_mice.Mouse.insert1(
+standalone_mice.Mouse.insert1(
     {
         "mouse_name": "Tock",
         "mouse_id": 977,
@@ -199,7 +201,7 @@ legacy_mice.Mouse.insert1(
     },
     skip_duplicates=True,
 )
-legacy_exp.Session.insert1(
+standalone_exp.Session.insert1(
     {
         "mouse_name": "Tock",
         "day": 1,
@@ -215,11 +217,11 @@ legacy_exp.Session.insert1(
     skip_duplicates=True,
 )
 
-# The legacy `strain` column mixed background strains and genotypes: what each
+# The standalone `strain` column mixed background strains and genotypes: what each
 # value means on the shared layer is decided here, once, by hand.
 strain_map = {"Cux2-Ai148": {"strain": c57, "genotype": "Cux2-CreERT2/wt; Ai148/wt"}}
-migrate.migrate_lookups()
-migrate.migrate_mice(strain_map, experimenter_codes={"user": "E02"})
-migrated = migrate.migrate_sessions(project=mousear_key, task_names=["AR_visual_discrimination"])
-print("migrated:", list((Session & migrated).to_arrays("session_code")))
-assert migrate.migrate_sessions(project=mousear_key) == []  # nothing new on a re-run
+from_standalone.copy_lookups()
+from_standalone.copy_mice(strain_map, experimenter_codes={"user": "E02"})
+copied = from_standalone.copy_sessions(project=mousear_key, task_names=["AR_visual_discrimination"])
+print("copied:", list((Session & copied).to_arrays("session_code")))
+assert from_standalone.copy_sessions(project=mousear_key) == []  # nothing new on a re-run

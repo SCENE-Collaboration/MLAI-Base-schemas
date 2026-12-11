@@ -6,8 +6,8 @@ import json
 import numpy as np
 import pytest
 
-from base_schemas.ingestion.manifest import SessionManifestEntry
-from base_schemas.ingestion.populate import scan_directory
+from base_schemas.scene_mlai.ingestion.manifest import SessionManifestEntry
+from base_schemas.scene_mlai.ingestion.populate import scan_directory
 
 SCORE_SHEET = {
     "license": "N/A",

@@ -1,18 +1,18 @@
-import os
+"""Standalone MLAI session tables (schema ``exp``), keyed by ``(mouse_name, day, attempt)``.
+
+Unbound on import; ``base_schemas.standalone.activate()`` binds them, or set
+``AUTO_ACTIVATE`` to bind on import.
+"""
 
 import datajoint as dj
 
-from base_schemas.legacy import mice
+from base_schemas.standalone import mice  # noqa: F401  # FK context
 
-"""
-    Minimal Schema version for experimental information
-"""
+from base_schemas.standalone import _auto_activate, _bind_schema
 
-if os.getenv("USE_LAZY_SCHEMA"):
-    schema = dj.Schema()  # does not require a database connection
-else:
-    PREFIX = os.getenv("DJ_SCHEMA_PREFIX", "")
-    schema = dj.Schema(f"{PREFIX}exp", locals(), create_tables=True)
+schema = dj.Schema()
+if _auto_activate():
+    _bind_schema(schema, "exp")
 
 
 @schema

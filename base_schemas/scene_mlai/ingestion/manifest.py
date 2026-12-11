@@ -1,4 +1,4 @@
-"""Validated manifest entries: one session to register, read from a GUI file or a legacy row.
+"""Validated manifest entries: one session to register, read from a GUI file or a standalone ``exp`` row.
 
 The entries are validated when they are built, before any database access, so
 a bad metadata file fails with the field that is wrong instead of inside the

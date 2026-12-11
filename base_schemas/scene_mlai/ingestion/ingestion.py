@@ -16,8 +16,8 @@ from scene_pipelines.ingestion.scene import register_session
 from scene_pipelines.schemas.scene.session import Experimenter, Session
 from scene_pipelines.schemas.scene.subject import Subject
 
-from base_schemas.schemas.mouse import FacilityId, ScoreSheet, WaterRestriction
-from base_schemas.schemas.session import ExperimenterInfo, SessionInfo, SessionScoreSheet
+from base_schemas.scene_mlai.mouse import FacilityId, ScoreSheet, WaterRestriction
+from base_schemas.scene_mlai.session import ExperimenterInfo, SessionInfo, SessionScoreSheet
 
 MLAI_LAB = {
     "lab_id": "mlai",

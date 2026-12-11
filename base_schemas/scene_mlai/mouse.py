@@ -7,7 +7,7 @@ are not repeated here. Every table below hangs off ``Mouse`` by ``subject_id``.
 import datajoint as dj
 from scene_pipelines.schemas.mouse.mouse import Mouse  # noqa: F401  # FK context
 
-from base_schemas.schemas._schema import schema
+from base_schemas.scene_mlai._schema import schema
 
 
 @schema

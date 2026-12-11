@@ -3,7 +3,7 @@
 One file per session, named ``<mouse>_<YYYY-MM-DD>_<attempt>.json`` (or ``.npy``).
 ``scan_directory`` reads them into a manifest of validated ``SessionManifestEntry``,
 ``register_from_manifest`` writes a manifest, and ``populate_base`` does both
-with the call of the legacy cron job.
+with the call of ``base_schemas.standalone.populate_base``.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from scene_pipelines.core.db import lookup_key
 from scene_pipelines.schemas.scene.session import Session
 from scene_pipelines.schemas.scene.subject import Subject
 
-from base_schemas.ingestion.ingestion import MLAI_LAB_KEY, register_mlai_session, session_code
-from base_schemas.ingestion.manifest import SessionManifestEntry
+from base_schemas.scene_mlai.ingestion.ingestion import MLAI_LAB_KEY, register_mlai_session, session_code
+from base_schemas.scene_mlai.ingestion.manifest import SessionManifestEntry
 
 FILENAME = re.compile(r"(?P<mouse_name>.+)_(?P<session_date>\d{4}-\d{2}-\d{2})_(?P<attempt>\d+)")
 
@@ -110,7 +110,7 @@ def populate_base(
     *,
     project: dict[str, str],
     suppress_errors: bool = False,
-    fix_dates: bool | None = None,  # legacy argument, ignored
+    fix_dates: bool | None = None,  # argument of the standalone populate_base, ignored
     logger: logging.Logger | None = None,
 ) -> list[dict]:
     """Register every new session found in the metadata folder (the cron job's call).

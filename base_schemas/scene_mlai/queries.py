@@ -6,8 +6,8 @@ They return DataJoint query expressions, to restrict, join or fetch further.
 from scene_pipelines.schemas.mouse.mouse import Mouse
 from scene_pipelines.schemas.scene.subject import Subject
 
-from base_schemas.ingestion.ingestion import MLAI_LAB_KEY
-from base_schemas.schemas.mouse import Breed, FacilityId, Sacrificed
+from base_schemas.scene_mlai.ingestion.ingestion import MLAI_LAB_KEY
+from base_schemas.scene_mlai.mouse import Breed, FacilityId, Sacrificed
 
 
 def mlai_mice(*mouse_names: str):

@@ -1,7 +1,6 @@
 import os
 import sys
 import uuid
-from importlib import import_module, reload
 from pathlib import Path
 
 import datajoint as dj
@@ -38,12 +37,12 @@ def dj_connection():
 
 @pytest.fixture
 def base_schema_context(dj_connection):
-    """Import test-prefixed schemas and drop them after each test."""
-    mice_module = import_module("base_schemas.legacy.mice")
-    mice_module = reload(mice_module)
+    """Bind the standalone schemas under the test prefix and drop them after each test."""
+    import base_schemas.standalone
+    from base_schemas.standalone import exp as exp_module
+    from base_schemas.standalone import mice as mice_module
 
-    exp_module = import_module("base_schemas.legacy.exp")
-    exp_module = reload(exp_module)
+    base_schemas.standalone.activate()
 
     yield {
         "Mouse": mice_module.Mouse,

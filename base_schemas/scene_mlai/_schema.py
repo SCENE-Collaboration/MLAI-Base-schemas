@@ -7,7 +7,7 @@ from scene_pipelines.core.versioning import SchemaVersionTable
 # activates the shared schemas it references first.
 schema = SCENE_REGISTRY.make_schema("mlai")
 
-# First versioned layout; the legacy ``mice`` / ``exp`` tables (``legacy/``) carry no version.
+# First versioned layout; the standalone ``mice`` / ``exp`` tables carry no version.
 MLAI_SCHEMA_VERSION = "0.0.1"
 
 

@@ -1,12 +1,4 @@
-"""MLAI extension of the shared SCENE layer (``scene_pipelines``).
+"""v2 import paths of the standalone schemas, kept so existing pipelines keep working.
 
-The mouse and the session themselves live on the shared tables
-(``Subject``, ``Mouse``, ``Session``). This package adds only what is specific
-to MLAI, in tables that reference the shared ones:
-
-- ``mouse``: ``FacilityId``, surgery, sacrifice, breeding, score sheets
-- ``session``: ``SessionInfo`` with its lookups, ``ExperimenterInfo``, ``SessionScoreSheet``
-
-Schemas stay unbound on import; ``SCENE_REGISTRY.activate_all()`` binds them
-together with the shared ones.
+``mice`` and ``exp`` bind on import, as in v2. New code: ``base_schemas.standalone``.
 """
