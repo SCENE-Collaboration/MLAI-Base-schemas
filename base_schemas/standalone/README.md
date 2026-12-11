@@ -5,7 +5,7 @@ The `mice` / `exp` tables and `populate_base`, as they were in
 layer. Only the import paths changed.
 
 Kept for migrating existing data to the shared layer
-(`migrate_to_v001.py`, one-off; goes with this folder once the legacy tables are retired).
+(`../scene_mlai/migrate_to_v001.py`, one-off; goes with this folder once the legacy tables are retired).
 Do not build new pipelines on them.
 
 The schemas stay unbound on import; `base_schemas.standalone.activate()` binds

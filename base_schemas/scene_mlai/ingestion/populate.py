@@ -21,8 +21,8 @@ from scene_pipelines.core.db import lookup_key
 from scene_pipelines.schemas.scene.session import Session
 from scene_pipelines.schemas.scene.subject import Subject
 
-from base_schemas.ingestion.ingestion import MLAI_LAB_KEY, register_mlai_session, session_code
-from base_schemas.ingestion.manifest import SessionManifestEntry
+from base_schemas.scene_mlai.ingestion.ingestion import MLAI_LAB_KEY, register_mlai_session, session_code
+from base_schemas.scene_mlai.ingestion.manifest import SessionManifestEntry
 
 FILENAME = re.compile(r"(?P<mouse_name>.+)_(?P<session_date>\d{4}-\d{2}-\d{2})_(?P<attempt>\d+)")
 

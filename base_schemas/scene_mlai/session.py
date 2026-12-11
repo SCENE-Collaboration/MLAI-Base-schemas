@@ -8,8 +8,8 @@ stored any more: both follow from the session dates.
 import datajoint as dj
 from scene_pipelines.schemas.scene.session import Experimenter, Session  # noqa: F401  # FK context
 
-from base_schemas.schemas._schema import schema
-from base_schemas.schemas.mouse import ScoreSheet  # noqa: F401  # FK context
+from base_schemas.scene_mlai._schema import schema
+from base_schemas.scene_mlai.mouse import ScoreSheet  # noqa: F401  # FK context
 
 
 @schema

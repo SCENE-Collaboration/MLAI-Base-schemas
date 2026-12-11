@@ -47,7 +47,7 @@ def wait_for_database(max_attempts=30, delay_seconds=2):
 def generate_erd(output_path="base_schemas_erd.png"):
     from scene_pipelines.core import SCENE_REGISTRY
 
-    import base_schemas.schemas.session  # noqa: F401  # registers the mlai schema
+    import base_schemas.scene_mlai.session  # noqa: F401  # registers the mlai schema
 
     SCENE_REGISTRY.activate_all()
     diagram = None

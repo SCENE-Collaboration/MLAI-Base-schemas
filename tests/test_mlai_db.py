@@ -23,7 +23,7 @@ def mlai(dj_connection, monkeypatch):
     from scene_pipelines.ingestion.provenance import DuplicatePolicy
     from scene_pipelines.ingestion.scene import admin
 
-    from base_schemas.ingestion import ingestion
+    from base_schemas.scene_mlai.ingestion import ingestion
 
     SCENE_REGISTRY.activate_all()
     admin.ensure_lab(ingestion.MLAI_LAB, if_exists=DuplicatePolicy.VERIFY)
@@ -32,7 +32,7 @@ def mlai(dj_connection, monkeypatch):
 
 
 def test_register_mlai_mouse_shared_facility_id(mlai):
-    from base_schemas.queries import mlai_mice
+    from base_schemas.scene_mlai.queries import mlai_mice
 
     mlai.register_mlai_mouse("shared-1", "F", mouse_id=90001)
     mlai.register_mlai_mouse("shared-2", "M", mouse_id=90001)
@@ -53,8 +53,8 @@ def test_ensure_mlai_experimenter_taken_name_raises(mlai):
 def test_populate_base_registers_new_sessions_once(mlai, tmp_path):
     from scene_pipelines.schemas.scene.session import Session
 
-    from base_schemas.ingestion import populate_base
-    from base_schemas.schemas.session import SessionInfo
+    from base_schemas.scene_mlai.ingestion import populate_base
+    from base_schemas.scene_mlai.session import SessionInfo
 
     mlai.ensure_mlai_experimenter("E-pop", "popuser")
     mlai.register_mlai_mouse("Pop", "F", mouse_id=90101)
@@ -80,8 +80,8 @@ def test_populate_base_registers_new_sessions_once(mlai, tmp_path):
 
 
 def test_mlai_mice_and_available_mice(mlai):
-    from base_schemas.queries import available_mice, mlai_mice
-    from base_schemas.schemas.mouse import Breed, Sacrificed
+    from base_schemas.scene_mlai.queries import available_mice, mlai_mice
+    from base_schemas.scene_mlai.mouse import Breed, Sacrificed
 
     for name, mouse_id in (("Avail", 90201), ("Gone", 90202), ("Breeder", 90203)):
         mlai.register_mlai_mouse(name, "F", mouse_id=mouse_id)

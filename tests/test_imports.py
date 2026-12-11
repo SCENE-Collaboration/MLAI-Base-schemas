@@ -55,7 +55,7 @@ def test_standalone_activate(dj_connection):
 
 def test_import_mlai_modules_without_db():
     pytest.importorskip("scene_pipelines")
-    for name in ("base_schemas.schemas.session", "base_schemas.ingestion", "base_schemas.queries"):
+    for name in ("base_schemas.scene_mlai.session", "base_schemas.scene_mlai.ingestion", "base_schemas.scene_mlai.queries"):
         assert importlib.import_module(name) is not None
 
 
@@ -63,7 +63,7 @@ def test_standalone_and_scene_schema_names_differ():
     pytest.importorskip("scene_pipelines")
     from scene_pipelines.core import SCENE_REGISTRY
 
-    import base_schemas.schemas.session  # noqa: F401  # registers mlai and the shared schemas
+    import base_schemas.scene_mlai.session  # noqa: F401  # registers mlai and the shared schemas
     import base_schemas.standalone
 
     assert not set(base_schemas.standalone.SCHEMA_NAMES) & set(SCENE_REGISTRY.schemas)

@@ -39,7 +39,7 @@ from scene_pipelines.schemas.mouse.mouse import Mouse, Strain
 from scene_pipelines.schemas.scene.project import Project
 from scene_pipelines.schemas.scene.session import Session
 
-from base_schemas.ingestion import (
+from base_schemas.scene_mlai.ingestion import (
     MLAI_LAB,
     ensure_mlai_experimenter,
     populate_base,
@@ -47,9 +47,9 @@ from base_schemas.ingestion import (
     register_mlai_session,
     scan_directory,
 )
-from base_schemas.queries import available_mice, mlai_mice
-from base_schemas.schemas.mouse import ScoreSheet
-from base_schemas.schemas.session import SessionInfo, SessionScoreSheet
+from base_schemas.scene_mlai.queries import available_mice, mlai_mice
+from base_schemas.scene_mlai.mouse import ScoreSheet
+from base_schemas.scene_mlai.session import SessionInfo, SessionScoreSheet
 
 
 def connect_to_database(prefix: str = "mlai_example_"):
@@ -182,7 +182,7 @@ print("facility id of Tick:", mlai_mice("Tick").fetch1("mouse_id"))
 import base_schemas.standalone  # noqa: E402
 from base_schemas.standalone import exp as legacy_exp  # noqa: E402
 from base_schemas.standalone import mice as legacy_mice  # noqa: E402
-from base_schemas.standalone import migrate_to_v001 as migrate  # noqa: E402
+from base_schemas.scene_mlai import migrate_to_v001 as migrate  # noqa: E402
 
 base_schemas.standalone.activate()  # {DJ_SCHEMA_PREFIX}mice, {DJ_SCHEMA_PREFIX}exp
 

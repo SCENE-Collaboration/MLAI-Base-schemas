@@ -15,17 +15,17 @@ from __future__ import annotations
 from scene_pipelines.core.db import lookup_key
 from scene_pipelines.schemas.scene.subject import Subject
 
-from base_schemas.ingestion.ingestion import (
+from base_schemas.scene_mlai.ingestion.ingestion import (
     MLAI_LAB_KEY,
     ensure_mlai_experimenter,
     register_mlai_mouse,
 )
-from base_schemas.ingestion.manifest import SCORE_SHEET_FIELDS, SessionManifestEntry
-from base_schemas.ingestion.populate import register_from_manifest
-from base_schemas.schemas import mouse, session
+from base_schemas.scene_mlai.ingestion.manifest import SCORE_SHEET_FIELDS, SessionManifestEntry
+from base_schemas.scene_mlai.ingestion.populate import register_from_manifest
+from base_schemas.scene_mlai import mouse, session
 from base_schemas.standalone import exp as exp_legacy
 from base_schemas.standalone import mice as mice_legacy
-from base_schemas.schemas._schema import MLAI_SCHEMA_VERSION
+from base_schemas.scene_mlai._schema import MLAI_SCHEMA_VERSION
 
 assert MLAI_SCHEMA_VERSION == "0.0.1", "this script migrates to MLAI schema version 0.0.1"
 

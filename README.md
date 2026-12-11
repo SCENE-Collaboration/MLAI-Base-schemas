@@ -13,10 +13,10 @@ mlai (lab)           FacilityId, SessionInfo, score sheets    base_schemas
 
 | Package | Content |
 |---|---|
-| `base_schemas.schemas` | MLAI tables: `FacilityId`, surgery, sacrifice, breeding, score sheets (`mouse`); `SessionInfo` and its lookups, `ExperimenterInfo` (`session`) |
-| `base_schemas.ingestion` | write helpers: `ensure_mlai_experimenter`, `register_mlai_mouse`, `register_mlai_session`; `populate_base` for the cron job |
-| `base_schemas.queries` | `mlai_mice(*names)`: mice with their shared and lab fields; `available_mice()`: not sacrificed, not breeders |
-| `base_schemas.standalone` | the previous `mice` / `exp` tables and `populate_base`, frozen; `migrate_to_v001` (one-off migration to the shared layer) |
+| `base_schemas.scene_mlai` | MLAI tables: `FacilityId`, surgery, sacrifice, breeding, score sheets (`mouse`); `SessionInfo` and its lookups, `ExperimenterInfo` (`session`) |
+| `base_schemas.scene_mlai.ingestion` | write helpers: `ensure_mlai_experimenter`, `register_mlai_mouse`, `register_mlai_session`; `populate_base` for the cron job |
+| `base_schemas.scene_mlai.queries` | `mlai_mice(*names)`: mice with their shared and lab fields; `available_mice()`: not sacrificed, not breeders |
+| `base_schemas.standalone` | the previous `mice` / `exp` tables and `populate_base`, frozen; `base_schemas.scene_mlai.migrate_to_v001` migrates them to the shared layer (one-off) |
 
 Worked example: [`examples/mlai_example.py`](examples/mlai_example.py).
 
@@ -28,7 +28,7 @@ schema together with the shared ones it references:
 ```python
 from scene_pipelines.core import SCENE_REGISTRY
 
-import base_schemas.schemas.session  # registers the "mlai" schema
+import base_schemas.scene_mlai.session  # registers the "mlai" schema
 
 SCENE_REGISTRY.activate_all()
 ```
@@ -40,7 +40,7 @@ go in one transaction, and the shared row gets a provenance stamp.
 ```python
 from datetime import date
 
-from base_schemas.ingestion import (
+from base_schemas.scene_mlai.ingestion import (
     ensure_mlai_experimenter,
     register_mlai_mouse,
     register_mlai_session,
@@ -63,7 +63,7 @@ The transfer GUI's metadata files are registered with `populate_base`, as
 before, now with the project of the pipeline:
 
 ```python
-from base_schemas.ingestion import populate_base
+from base_schemas.scene_mlai.ingestion import populate_base
 
 populate_base("/data/mice_metadata", project={"project_name": "mousear"}, suppress_errors=True)
 ```
@@ -73,7 +73,7 @@ populate_base("/data/mice_metadata", project={"project_name": "mousear"}, suppre
 ## Migrating from the legacy tables
 
 `base_schemas.schemas.mice` / `exp` moved to `base_schemas.standalone` and are no
-longer written. `base_schemas.standalone.migrate_to_v001` copies their
+longer written. `base_schemas.scene_mlai.migrate_to_v001` copies their
 content through the same helpers as new data and leaves them untouched; every
 step can be re-run. See section 7 of the example. Two maps are decided by hand
 once: what each legacy `strain` value means on the shared layer (strain and

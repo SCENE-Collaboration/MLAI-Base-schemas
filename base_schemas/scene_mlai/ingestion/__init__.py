@@ -5,7 +5,7 @@
 - ``populate``: register sessions from the transfer GUI's metadata files (cron job)
 """
 
-from base_schemas.ingestion.ingestion import (
+from base_schemas.scene_mlai.ingestion.ingestion import (
     MLAI_LAB,
     MLAI_LAB_KEY,
     ensure_mlai_experimenter,
@@ -13,8 +13,8 @@ from base_schemas.ingestion.ingestion import (
     register_mlai_session,
     session_code,
 )
-from base_schemas.ingestion.manifest import SessionManifestEntry
-from base_schemas.ingestion.populate import populate_base, register_from_manifest, scan_directory
+from base_schemas.scene_mlai.ingestion.manifest import SessionManifestEntry
+from base_schemas.scene_mlai.ingestion.populate import populate_base, register_from_manifest, scan_directory
 
 __all__ = [
     "MLAI_LAB",
