@@ -1,6 +1,6 @@
 """Migrate the MLAI schemas from the legacy layout to version 0.0.1.
 
-Legacy is the unversioned ``mice`` / ``exp`` layout (``base_schemas.legacy``);
+Legacy is the unversioned ``mice`` / ``exp`` layout (``base_schemas.standalone``);
 0.0.1 is the shared SCENE layer plus the MLAI tables. Writes through the
 same helpers as new data and leaves the legacy tables untouched. Every
 step can be re-run: mice and sessions are matched by their code (the mouse
@@ -30,8 +30,8 @@ assert MLAI_SCHEMA_VERSION == "0.0.1", "this script migrates to MLAI schema vers
 
 def migrate_lookups() -> None:
     """Copy the lookup rows (rigs, tasks, anesthesia, optogenetics, score-sheet scales)."""
-    from base_schemas.legacy import exp as exp_legacy
-    from base_schemas.legacy import mice as mice_legacy
+    from base_schemas.standalone import exp as exp_legacy
+    from base_schemas.standalone import mice as mice_legacy
 
     pairs = [
         (exp_legacy.Anesthesia, session.Anesthesia),
@@ -63,8 +63,8 @@ def migrate_mice(
     ``experimenter_codes`` maps each legacy ``experimenter_name`` to its shared code.
     Facility ids are copied as they are; several mice may share one.
     """
-    from base_schemas.legacy import exp as exp_legacy
-    from base_schemas.legacy import mice as mice_legacy
+    from base_schemas.standalone import exp as exp_legacy
+    from base_schemas.standalone import mice as mice_legacy
 
     legacy_mice = mice_legacy.Mouse.to_dicts(order_by="mouse_name")
     for row in exp_legacy.Experimenter.to_dicts():
@@ -94,8 +94,8 @@ def migrate_mice(
 
 def manifest_from_legacy(task_names: list[str] | None = None) -> list[SessionManifestEntry]:
     """Legacy sessions as a manifest (see ``populate``); every task when none is named."""
-    from base_schemas.legacy import exp as exp_legacy
-    from base_schemas.legacy import mice as mice_legacy
+    from base_schemas.standalone import exp as exp_legacy
+    from base_schemas.standalone import mice as mice_legacy
 
     manifest = []
     for row in exp_legacy.Session.to_dicts():

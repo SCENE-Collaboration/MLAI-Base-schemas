@@ -11,4 +11,4 @@ what is specific to MLAI, in tables that reference the shared ones.
 | `mouse.py` | `FacilityId`, surgery, sacrifice, breeding, score sheets |
 | `session.py` | `SessionInfo` and its lookups, `ExperimenterInfo`, `SessionScoreSheet` |
 
-Write helpers: `../ingestion`. Legacy `mice` / `exp` tables: `../legacy`.
+Write helpers: `../ingestion`. Legacy `mice` / `exp` tables: `../standalone`.
