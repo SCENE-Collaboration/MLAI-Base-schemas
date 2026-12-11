@@ -1,13 +1,25 @@
-# MLAI legacy schemas (pre-SCENE, unversioned)
+# MLAI base schemas, standalone (`mice` / `exp`)
 
-The `mice` / `exp` tables and `populate_base`, as they were in
-`base_schemas.schemas` and `base_schemas.scripts` before the shared SCENE
-layer. Only the import paths changed.
+The MLAI tables without the SCENE layer: a mouse is keyed by `mouse_name`, a
+session by `(mouse_name, day, attempt)`. Downstream pipelines (e.g. VR4Mice,
+FreelyMoving NP) reference `mice.Mouse` and `exp.Session`. The table definitions
+are those of v2.0.0. Needs no `scene-pipelines`.
 
-Kept for migrating existing data to the shared layer
-(`../scene_mlai/migrate_to_v001.py`, one-off; goes with this folder once the legacy tables are retired).
-Do not build new pipelines on them.
+| File | Content |
+|---|---|
+| `mice.py` | `Mouse`, `Strain`, surgery, sacrifice, breeding, mouse score sheets |
+| `exp.py` | `Session` and its lookups (rig, task, experimenter, ...), `SessionScoreSheet` |
+| `populate_base.py` | registers the transfer GUI's metadata files (cron job) |
 
-The schemas stay unbound on import; `base_schemas.standalone.activate()` binds
-them to `{DJ_SCHEMA_PREFIX}mice` and `{DJ_SCHEMA_PREFIX}exp`. Set `AUTO_ACTIVATE=1`
-to bind them on import instead, as scene-pipelines does.
+The schemas are not bound on import. Bind them with
+
+```python
+import base_schemas.standalone
+
+base_schemas.standalone.activate()  # {DJ_SCHEMA_PREFIX}mice, {DJ_SCHEMA_PREFIX}exp
+```
+
+or set `AUTO_ACTIVATE=1` to bind them on import.
+
+Upgrading from v2 and copying these tables onto the SCENE layer: see the
+[main README](../../README.md).

@@ -1,7 +1,7 @@
 """MLAI session tables: what the lab records about a session beyond the shared ``Session``.
 
 Date, project, experimenter and the participating mouse are on the shared
-tables. ``day`` and ``session_increment`` of the legacy ``exp.Session`` are not
+tables. ``day`` and ``session_increment`` of the standalone ``exp.Session`` are not
 stored any more: both follow from the session dates.
 """
 

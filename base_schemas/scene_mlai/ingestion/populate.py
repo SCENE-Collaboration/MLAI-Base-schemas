@@ -3,7 +3,7 @@
 One file per session, named ``<mouse>_<YYYY-MM-DD>_<attempt>.json`` (or ``.npy``).
 ``scan_directory`` reads them into a manifest of validated ``SessionManifestEntry``,
 ``register_from_manifest`` writes a manifest, and ``populate_base`` does both
-with the call of the legacy cron job.
+with the call of ``base_schemas.standalone.populate_base``.
 """
 
 from __future__ import annotations
@@ -110,7 +110,7 @@ def populate_base(
     *,
     project: dict[str, str],
     suppress_errors: bool = False,
-    fix_dates: bool | None = None,  # legacy argument, ignored
+    fix_dates: bool | None = None,  # argument of the standalone populate_base, ignored
     logger: logging.Logger | None = None,
 ) -> list[dict]:
     """Register every new session found in the metadata folder (the cron job's call).
