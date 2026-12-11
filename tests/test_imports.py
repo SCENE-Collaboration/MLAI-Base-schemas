@@ -45,6 +45,15 @@ def test_standalone_auto_activate(dj_connection):
     )
 
 
+def test_v2_paths_bind_on_import(dj_connection):
+    from base_schemas.standalone import exp as standalone_exp
+
+    with pytest.warns(DeprecationWarning):
+        exp = importlib.reload(importlib.import_module("base_schemas.schemas.exp"))
+    assert exp.Session is standalone_exp.Session and exp.schema is standalone_exp.schema
+    assert exp.mice.schema.is_activated() and exp.schema.is_activated()
+
+
 def test_standalone_activate(dj_connection):
     import base_schemas.standalone
     from base_schemas.standalone import exp, mice

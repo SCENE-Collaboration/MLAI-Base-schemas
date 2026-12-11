@@ -21,5 +21,6 @@ base_schemas.standalone.activate()  # {DJ_SCHEMA_PREFIX}mice, {DJ_SCHEMA_PREFIX}
 
 or set `AUTO_ACTIVATE=1` to bind them on import.
 
-Upgrading from v2 and copying these tables onto the SCENE layer: see the
+The v2 paths `base_schemas.schemas.mice` / `exp` still work (deprecated). Upgrading
+from v2 and copying these tables onto the SCENE layer: see the
 [main README](../../README.md).

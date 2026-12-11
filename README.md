@@ -141,15 +141,17 @@ section 7 of the example.
 
 ## Upgrading
 
-**From v2.** The tables and their database names are unchanged, so existing
-databases and the foreign keys of downstream pipelines keep working. Two code
-changes:
+**From v2.** Nothing breaks. The tables and their database names are
+unchanged, and the v2 import paths `base_schemas.schemas.mice` / `exp` and
+`base_schemas.scripts.populate_base` still work: they bind on import as in v2
+(`USE_LAZY_SCHEMA=1` to skip) and raise a deprecation warning. They will be
+removed in a later major version. To move to the new paths:
 
 1. Import from `base_schemas.standalone` instead of `base_schemas.schemas`
    (and `base_schemas.standalone.populate_base` instead of
    `base_schemas.scripts.populate_base`).
-2. Bind: v2 bound the schemas on import, 3.0 does not. Set `AUTO_ACTIVATE=1`, or
-   call `base_schemas.standalone.activate()`. `USE_LAZY_SCHEMA` is no longer used.
+2. Bind: v2 bound the schemas on import, the new paths do not. Set
+   `AUTO_ACTIVATE=1`, or call `base_schemas.standalone.activate()`.
 
 **From 3.0.0rc.** `base_schemas.legacy` is now `base_schemas.standalone`
 (`migrate_to_v001` moved to `base_schemas.scene_mlai`), and
