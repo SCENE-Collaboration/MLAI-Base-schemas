@@ -5,13 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "base-schemas"
 version = "3.0.0rc2"
-description = "MLAI base DataJoint schemas extending the shared SCENE layer"
+description = "MLAI base DataJoint schemas: standalone (mice / exp) and as an extension of the shared SCENE layer"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [
+dependencies = [  # enough for base_schemas.standalone
     "datajoint>=2.2",
-    "numpy",  # ingestion reads the GUI's .npy metadata files
+    "numpy",  # populate_base reads the GUI's .npy metadata files
     "packaging", # required by datajoint > 1
+]
+
+[project.optional-dependencies]
+scene = [  # base_schemas.scene_mlai
     "pydantic>=2.6",  # validates manifest entries; already required by datajoint (pydantic-settings)
     "scene-pipelines @ git+https://github.com/SCENE-Collaboration/SCENE-pipelines.git@v0.0.2",
 ]
