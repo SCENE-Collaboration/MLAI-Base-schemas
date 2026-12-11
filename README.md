@@ -20,7 +20,7 @@ flowchart LR
     mlai --> scene
 ```
 
-Arrows are foreign keys. Both flavours can live in one database, and `base_schemas.scene_mlai.migrate_to_v001` copies standalone data into scene_mlai.
+Arrows are foreign keys. Both flavours can live in one database, and `base_schemas.scene_mlai.from_standalone` copies standalone data into scene_mlai.
 
 ## Installation
 

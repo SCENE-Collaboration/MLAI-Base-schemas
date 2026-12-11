@@ -8,7 +8,7 @@ to MLAI, in tables that reference the shared ones:
 - ``session``: ``SessionInfo`` with its lookups, ``ExperimenterInfo``, ``SessionScoreSheet``
 - ``ingestion``: write helpers (shared row and MLAI row in one transaction), ``populate_base``
 - ``queries``: ``mlai_mice``, ``available_mice``
-- ``migrate_to_v001``: copy the standalone ``mice`` / ``exp`` tables onto this layer
+- ``from_standalone``: copy the standalone ``mice`` / ``exp`` tables onto this layer
 
 Schemas stay unbound on import; ``SCENE_REGISTRY.activate_all()`` binds them
 together with the shared ones.

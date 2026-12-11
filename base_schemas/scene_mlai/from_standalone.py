@@ -1,10 +1,8 @@
-"""Copy the standalone MLAI tables onto the SCENE layer, MLAI schema version 0.0.1.
+"""Copy the standalone ``mice`` / ``exp`` tables into scene_mlai (``mlai`` schema version 0.0.1).
 
-The standalone tables are the unversioned ``mice`` / ``exp`` (``base_schemas.standalone``);
-0.0.1 is the shared SCENE layer plus the ``mlai`` tables. Writes through the
-same helpers as new data and leaves the standalone tables untouched. Every
-step can be re-run: mice and sessions are matched by their code (the mouse
-name, and ``<mouse>_<date>_<attempt>``).
+Writes through the same helpers as new data and leaves the standalone tables
+untouched. Every step can be re-run: mice and sessions are matched by their
+code (the mouse name, and ``<mouse>_<date>_<attempt>``).
 
 Bind both layers first: ``base_schemas.standalone.activate()`` and
 ``SCENE_REGISTRY.activate_all()``.
@@ -27,10 +25,10 @@ from base_schemas.standalone import exp as standalone_exp
 from base_schemas.standalone import mice as standalone_mice
 from base_schemas.scene_mlai._schema import MLAI_SCHEMA_VERSION
 
-assert MLAI_SCHEMA_VERSION == "0.0.1", "this script migrates to MLAI schema version 0.0.1"
+assert MLAI_SCHEMA_VERSION == "0.0.1", "this module copies into mlai schema version 0.0.1"
 
 
-def migrate_lookups() -> None:
+def copy_lookups() -> None:
     """Copy the lookup rows (rigs, tasks, anesthesia, optogenetics, score-sheet scales)."""
     pairs = [
         (standalone_exp.Anesthesia, session.Anesthesia),
@@ -50,7 +48,7 @@ def migrate_lookups() -> None:
         table.insert(standalone_table.to_dicts(), skip_duplicates=True)
 
 
-def migrate_mice(
+def copy_mice(
     strain_map: dict[str, dict],
     experimenter_codes: dict[str, str],
 ) -> None:
@@ -122,7 +120,7 @@ def manifest_from_standalone(task_names: list[str] | None = None) -> list[Sessio
     return manifest
 
 
-def migrate_sessions(*, project: dict[str, str], task_names: list[str] | None = None) -> list[dict]:
+def copy_sessions(*, project: dict[str, str], task_names: list[str] | None = None) -> list[dict]:
     """Register the standalone sessions of one pipeline under its project.
 
     The standalone table holds the sessions of every pipeline; ``task_names``

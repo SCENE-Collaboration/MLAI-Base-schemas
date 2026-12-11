@@ -182,7 +182,7 @@ print("facility id of Tick:", mlai_mice("Tick").fetch1("mouse_id"))
 import base_schemas.standalone  # noqa: E402
 from base_schemas.standalone import exp as standalone_exp  # noqa: E402
 from base_schemas.standalone import mice as standalone_mice  # noqa: E402
-from base_schemas.scene_mlai import migrate_to_v001 as migrate  # noqa: E402
+from base_schemas.scene_mlai import from_standalone  # noqa: E402
 
 base_schemas.standalone.activate()  # {DJ_SCHEMA_PREFIX}mice, {DJ_SCHEMA_PREFIX}exp
 
@@ -220,8 +220,8 @@ standalone_exp.Session.insert1(
 # The standalone `strain` column mixed background strains and genotypes: what each
 # value means on the shared layer is decided here, once, by hand.
 strain_map = {"Cux2-Ai148": {"strain": c57, "genotype": "Cux2-CreERT2/wt; Ai148/wt"}}
-migrate.migrate_lookups()
-migrate.migrate_mice(strain_map, experimenter_codes={"user": "E02"})
-migrated = migrate.migrate_sessions(project=mousear_key, task_names=["AR_visual_discrimination"])
-print("migrated:", list((Session & migrated).to_arrays("session_code")))
-assert migrate.migrate_sessions(project=mousear_key) == []  # nothing new on a re-run
+from_standalone.copy_lookups()
+from_standalone.copy_mice(strain_map, experimenter_codes={"user": "E02"})
+copied = from_standalone.copy_sessions(project=mousear_key, task_names=["AR_visual_discrimination"])
+print("copied:", list((Session & copied).to_arrays("session_code")))
+assert from_standalone.copy_sessions(project=mousear_key) == []  # nothing new on a re-run

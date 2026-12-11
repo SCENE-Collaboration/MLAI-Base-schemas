@@ -9,5 +9,5 @@ The schema `mlai`, which extends the shared tables of
 | `session.py` | `SessionInfo` and its lookups, `ExperimenterInfo`, `SessionScoreSheet` |
 | `ingestion/` | write helpers (shared row and lab row together); `populate_base` for the cron job |
 | `queries.py` | `mlai_mice`, `available_mice` |
-| `migrate_to_v001.py` | copies the standalone `mice` / `exp` tables into `mlai` |
+| `from_standalone.py` | copies the standalone `mice` / `exp` tables into `mlai` |
 | `_schema.py` | the `mlai` schema and its version |
