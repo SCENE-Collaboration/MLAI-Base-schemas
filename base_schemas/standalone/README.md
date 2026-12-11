@@ -8,5 +8,6 @@ Kept for migrating existing data to the shared layer
 (`migrate_to_v001.py`, one-off; goes with this folder once the legacy tables are retired).
 Do not build new pipelines on them.
 
-The modules bind to the database on import (`{DJ_SCHEMA_PREFIX}mice`,
-`{DJ_SCHEMA_PREFIX}exp`); set `USE_LAZY_SCHEMA=1` to import them without one.
+The schemas stay unbound on import; `base_schemas.standalone.activate()` binds
+them to `{DJ_SCHEMA_PREFIX}mice` and `{DJ_SCHEMA_PREFIX}exp`. Set `AUTO_ACTIVATE=1`
+to bind them on import instead, as scene-pipelines does.

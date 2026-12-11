@@ -179,10 +179,12 @@ print("facility id of Tick:", mlai_mice("Tick").fetch1("mouse_id"))
 
 
 # --- 7. Legacy data: migrate the old mice / exp tables -----------------------------------
-# The legacy modules bind to the database on import, hence the late import.
+import base_schemas.standalone  # noqa: E402
 from base_schemas.standalone import exp as legacy_exp  # noqa: E402
 from base_schemas.standalone import mice as legacy_mice  # noqa: E402
 from base_schemas.standalone import migrate_to_v001 as migrate  # noqa: E402
+
+base_schemas.standalone.activate()  # {DJ_SCHEMA_PREFIX}mice, {DJ_SCHEMA_PREFIX}exp
 
 # Stand-in for the existing lab database: one mouse with one session.
 legacy_mice.Strain.insert1(
